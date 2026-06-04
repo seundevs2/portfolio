@@ -1,0 +1,29 @@
+name: Deploy Portfolio
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            sudo cp /var/www/seundevz/index.html /var/www/seundevz/index.html.bak
+            cd /tmp
+            sudo rm -f index.html
+            sudo curl -s -o /var/www/seundevz/index.html https://raw.githubusercontent.com/seundevs2/portfolio/main/index.html
+            sudo chown www-data:www-data /var/www/seundevz/index.html
+            sudo systemctl reload nginx
+            echo "Deployment complete"
